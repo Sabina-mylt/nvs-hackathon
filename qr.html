@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR · Сдача решения</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.c{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+.card{padding:clamp(24px,4vw,44px);display:grid;gap:18px;justify-items:center}
+#qr{background:#fff;padding:18px;border-radius:22px;line-height:0}
+#qr img,#qr canvas{width:min(70vw,360px);height:auto;image-rendering:pixelated}
+.url{font-size:15px;color:var(--mute);word-break:break-all}
+</style>
+</head>
+<body>
+<div class="c"><div class="panel card">
+  <header class="brand"><img class="a" src="https://aiesec.org.kz/brand/aiesec-white.svg" alt="AIESEC"><span class="x">×</span><img class="n" src="nvs.svg" alt="NVS"></header>
+  <h1 style="font-size:clamp(30px,5vw,48px)">Сдача решения</h1>
+  <div id="qr"></div>
+  <div class="url" id="url"></div>
+  <p class="mute" style="margin:0">Один PDF до 18:00 · сдаёт капитан</p>
+</div></div>
+<script src="bg.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const target=new URL('./',location.href).href;
+document.getElementById('url').textContent=target.replace(/^https?:\/\//,'');
+try{const q=qrcode(0,'M');q.addData(target);q.make();document.getElementById('qr').innerHTML=q.createImgTag(10,0)}catch(e){document.getElementById('qr').textContent='QR не загрузился'}
+}
+</script>
+</body>
+</html>
