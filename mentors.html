@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Менторки · AIESEC × NVS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--tK:#FF6FA7;--tP:#A9C1FF;--tL:#F2B01E}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-top:clamp(24px,5vw,56px)}
+.top .lead{margin:12px 0 0}
+.board{margin-top:24px;padding:clamp(18px,3vw,30px)}
+.bhead{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.now{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em}
+.count{font-size:clamp(44px,7vw,76px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.tables{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tb{border-radius:18px;padding:16px 18px;background:rgba(5,10,34,.35);border:1px solid var(--line);border-top:3px solid var(--c)}
+.tb .n{font-size:13px;color:var(--mute);font-weight:500}
+.tb .t{font-size:clamp(20px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:6px 0}
+.tb .x{font-size:14px;color:var(--mute)}
+.call{margin-top:14px;padding:14px 18px;border-radius:16px;background:rgba(242,176,30,.16);border:1px solid rgba(242,176,30,.5);font-weight:500;display:none}
+h2{margin-top:40px}
+table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:15px}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:500}
+th .mute{font-weight:400}
+td.time{font-weight:600;font-variant-numeric:tabular-nums}
+tr.cur td{background:rgba(255,255,255,.1)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.scroll{overflow-x:auto;border-radius:20px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.team{padding:16px 18px;border-radius:18px}
+.team b{display:block;font-size:17px;margin-bottom:8px}
+.team div{font-size:14px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85);margin:3px 0}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;padding:clamp(18px,3vw,28px)}
+.set label{display:block;font-size:14px;font-weight:500;margin-bottom:7px}
+.set input,.set textarea{width:100%;min-height:48px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(5,10,34,.45)}
+.set textarea{min-height:170px;resize:vertical}
+.mrow{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.warn{color:var(--err);font-weight:600}
+#rule{margin-top:12px}
+@media(max-width:640px){.tables{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><img class="a" src="https://aiesec.org.kz/brand/aiesec-white.svg" alt="AIESEC"><span class="x">×</span><img class="n" src="nvs.svg" alt="NVS"></header>
+  <div class="top">
+    <div><h1>Менторские сессии</h1><p class="lead">3 трека: <span style="color:var(--tK)">креатив</span>, <span style="color:var(--tP)">продукт</span>, <span style="color:var(--tL)">платежи</span>. Кабинет C3, 2 этаж.</p></div>
+    <button class="btn" id="cpChat">Скопировать график для чата</button>
+  </div>
+  <div class="panel board" aria-live="polite">
+    <div class="bhead"><div><div class="mute" id="bLabel">Сейчас</div><div class="now" id="bNow">—</div></div><div style="text-align:right"><div class="mute" id="cLabel">До перехода</div><div class="count" id="bCount">—</div></div></div>
+    <div class="tables" id="bTables"></div>
+    <div class="call" id="bCall"></div>
+  </div>
+
+  <h2>Ротация по слотам</h2>
+  <div class="scroll panel"><table id="grid"></table></div>
+  <p class="mute" id="rule"></p>
+
+  <h2>Маршрут каждой команды</h2>
+  <div class="teams" id="teams"></div>
+
+  <h2>Настройки</h2>
+  <div class="set panel">
+    <div>
+      <label for="nTeams">Сколько команд</label><input id="nTeams" type="number" min="1" max="18" value="12">
+      <label for="start" style="margin-top:12px">Начало</label><input id="start" type="time" value="15:00">
+      <label for="win" style="margin-top:12px">Окно, минут</label><input id="win" type="number" min="30" max="180" value="120">
+      <label for="slot" style="margin-top:12px">Слот, минут (вместе с переходом)</label><input id="slot" type="number" min="8" max="30" value="15">
+      <p class="mute" id="fit" style="font-size:14px"></p>
+    </div>
+    <div><label for="names">Названия команд, по одному в строке</label><textarea id="names" placeholder="Команда 1&#10;Команда 2"></textarea></div>
+    <div id="mentors"><label>Менторы за столами</label></div>
+  </div>
+</div>
+<script src="bg.js"></script>
+<script>
+{
+const TR={K:'Креатив',P:'Продукт',L:'Платежи'};
+const TABLES=[['К1','K'],['П1','P'],['Пл1','L'],['К2','K'],['П2','P'],['Пл2','L']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={n:12,start:'15:00',win:120,slot:15,names:'',m:['','','','','','']};
+try{Object.assign(S,JSON.parse(localStorage.getItem('nvs-mentor')||'{}'))}catch(e){}
+$('mentors').insertAdjacentHTML('beforeend',TABLES.map((t,i)=>`<div class="mrow"><span><span class="dot" style="background:var(--t${t[1]})"></span>${t[0]}</span><input id="m${i}" placeholder="${TR[t[1]]}: имя ментора"></div>`).join(''));
+const save=()=>{try{localStorage.setItem('nvs-mentor',JSON.stringify(S))}catch(e){}};
+const toMin=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};
+const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function teamName(i){const l=S.names.split('\n').map(x=>x.trim()).filter(Boolean);return l[i]||('Команда '+(i+1))}
+function build(){
+  const n=Math.max(1,Math.min(18,+S.n||1)),waves=Math.ceil(n/6),slot=+S.slot||15,st=toMin(S.start||'15:00');
+  const slots=[];// slots[s] = array of 6 team indexes or -1
+  for(let w=0;w<waves;w++){
+    const members=[];for(let k=0;k<6;k++){const t=w*6+k;members.push(t<n?t:-1)}
+    // first half of the wave in row 1, second half in row 2
+    const inWave=members.filter(x=>x>=0),h=Math.ceil(inWave.length/2),lane=[inWave.slice(0,h),inWave.slice(h)];
+    for(let r=0;r<3;r++){const row=Array(6).fill(-1);
+      lane.forEach((ts,l)=>ts.forEach((t,p)=>{row[l*3+(p+r)%3]=t}));slots.push(row)}
+  }
+  return {n,waves,slot,st,slots,end:st+slots.length*slot};
+}
+let P;
+function render(){
+  P=build();const win=+S.win||120,need=P.slots.length*P.slot;
+  $('fit').innerHTML=need>win?`<span class="warn">Не помещается: нужно ${need} мин при окне ${win}. Уменьшите слот до ${Math.floor(win/P.slots.length)} мин.</span>`:`${P.waves} ${P.waves===1?'волна':'волны'} по 3 слота: ${fmt(P.st)}–${fmt(P.end)}${need<win?`, резерв до ${fmt(P.st+win)}`:''}.`;
+  const names=TABLES.map((t,i)=>S.m[i]?`<br><span class="mute" style="font-weight:500">${esc(S.m[i])}</span>`:'');
+  $('grid').innerHTML=`<thead><tr><th>Слот</th>${TABLES.map((t,i)=>`<th><span class="dot" style="background:var(--t${t[1]})"></span>${t[0]} · ${TR[t[1]]}${names[i]}</th>`).join('')}</tr></thead><tbody>`+
+    P.slots.map((r,s)=>`<tr data-s="${s}"><td class="time">${fmt(P.st+s*P.slot)}–${fmt(P.st+(s+1)*P.slot)}</td>${r.map(t=>`<td>${t<0?'<span class="mute">—</span>':esc(teamName(t))}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('rule').textContent=`Консультация ${P.slot-3} мин + 3 мин на переход. Команда переходит к следующему столу своего ряда по кругу: К → П → Пл → К. Ряд 1: К1, П1, Пл1; ряд 2: К2, П2, Пл2.`;
+  const route=t=>{const out=[];P.slots.forEach((r,s)=>{const j=r.indexOf(t);if(j>=0)out.push([s,j])});return out};
+  $('teams').innerHTML=Array.from({length:P.n},(_,t)=>`<div class="team panel"><b>${esc(teamName(t))}</b>${route(t).map(([s,j])=>`<div><span class="dot" style="background:var(--t${TABLES[j][1]})"></span>${fmt(P.st+s*P.slot)} · ${TABLES[j][0]} · ${TR[TABLES[j][1]]}${S.m[j]?' · '+esc(S.m[j]):''}</div>`).join('')}</div>`).join('');
+  tick();
+}
+function tick(){
+  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+  const s=Math.floor((now-P.st)/P.slot);let cur=(s>=0&&s<P.slots.length)?s:-1;
+  document.querySelectorAll('#grid tr[data-s]').forEach(r=>r.classList.toggle('cur',+r.dataset.s===cur));
+  const show=cur>=0?cur:(now<P.st?0:-1);
+  if(show<0){$('bLabel').textContent='Менторки';$('bNow').textContent='Завершены';$('bCount').textContent='—';$('cLabel').textContent='';$('bTables').innerHTML='';$('bCall').style.display='none';return}
+  const t0=P.st+show*P.slot,left=cur>=0?(t0+P.slot-now):(P.st-now);
+  $('bLabel').textContent=cur>=0?'Сейчас':'Скоро старт';
+  $('bNow').textContent=`Слот ${show+1} из ${P.slots.length} · ${fmt(t0)}–${fmt(t0+P.slot)}`;
+  $('cLabel').textContent=cur>=0?'До перехода':'До старта';
+  const sec=Math.max(0,Math.round(left*60));$('bCount').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  const nx=P.slots[show+1];
+  $('bTables').innerHTML=P.slots[show].map((t,j)=>`<div class="tb" style="--c:var(--t${TABLES[j][1]})"><div class="n">${TABLES[j][0]} · ${TR[TABLES[j][1]]}${S.m[j]?' · '+esc(S.m[j]):''}</div><div class="t">${t<0?'Свободно':esc(teamName(t))}</div><div class="x">Дальше: ${nx?(nx[j]<0?'свободно':esc(teamName(nx[j]))):'конец'}</div></div>`).join('');
+  // call next wave 5 min before its start
+  const ws=[];for(let w=0;w<P.waves;w++)ws.push(P.st+w*3*P.slot);
+  const nextW=ws.findIndex(w=>w>now&&w-now<=10);const c=$('bCall');
+  if(nextW>=0){const ids=P.slots[nextW*3].filter(x=>x>=0).map(teamName);c.style.display='block';c.textContent=`Проводник: в ${fmt(ws[nextW])} начинается волна ${nextW+1}. Ведите в C3: ${ids.join(', ')}.`}else c.style.display='none';
+}
+function chatText(){
+  const lines=[`Менторские сессии — кабинет C3, 2 этаж`,`Каждая команда проходит 3 трека: креатив, продукт, платежи. Слот ${P.slot} мин.`,''];
+  for(let t=0;t<P.n;t++){const r=[];P.slots.forEach((row,s)=>{const j=row.indexOf(t);if(j>=0)r.push(`${fmt(P.st+s*P.slot)} ${TABLES[j][0]} (${TR[TABLES[j][1]]})`)});lines.push(`${teamName(t)}: ${r.join(' → ')}`)}
+  lines.push('','Возьмите ноутбук с черновиком и по 1–2 вопроса на каждый трек. За вами зайдёт OC за 5 минут до старта.');return lines.join('\n');
+}
+$('cpChat').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(chatText());b.textContent='Скопировано'}catch(err){b.textContent='Не удалось скопировать'}setTimeout(()=>b.textContent='Скопировать график для чата',1800)});
+const bind=(id,k)=>{const el=$(id);el.value=S[k];el.addEventListener('input',()=>{S[k]=el.value;save();render()})};
+bind('nTeams','n');bind('start','start');bind('win','win');bind('slot','slot');bind('names','names');
+TABLES.forEach((_,i)=>{const el=$('m'+i);el.value=S.m[i]||'';el.addEventListener('input',()=>{S.m[i]=el.value;save();render()})});
+const auto=()=>{const n=+S.n||1,w=Math.ceil(n/6),cap=Math.floor((+S.win||120)/(3*w));if(+S.slot>cap){S.slot=cap;$('slot').value=cap;save()}};
+$('nTeams').addEventListener('change',()=>{auto();render()});
+render();const timer=setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
