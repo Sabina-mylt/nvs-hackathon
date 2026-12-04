@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сдача решения · AIESEC × NVS</title>
+<meta name="description" content="Сдача решения кейса хакатона AIESEC × NVS: один PDF до 18:00.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:clamp(28px,6vw,72px)}
+.left{position:sticky;top:32px}
+.left .lead{margin:18px 0 22px}
+.rules{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.rules li{display:flex;gap:12px;align-items:baseline;color:var(--mute)}
+.rules b{color:#fff;font-weight:600;min-width:4.6em}
+.count{font-variant-numeric:tabular-nums;font-weight:600}
+form.panel{padding:clamp(20px,3vw,32px);display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:7px;color:rgba(255,255,255,.85)}
+label i{font-style:normal;color:var(--mute);font-weight:400}
+input[type=text],input[type=url],select,textarea{width:100%;min-height:50px;padding:12px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(5,10,34,.45);outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--s)}
+textarea{min-height:84px;resize:vertical}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+option{background:#0b1033}
+.drop{border:1.5px dashed rgba(255,255,255,.35);border-radius:18px;padding:22px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s;background:rgba(5,10,34,.3)}
+.drop.over{background:var(--glass2);border-color:#fff}
+.drop.has{border-style:solid;border-color:var(--ok);text-align:left}
+.drop strong{display:block;font-size:17px}
+.drop small{color:var(--mute)}
+.file{display:flex;gap:14px;align-items:center}
+.file .ic{width:44px;height:52px;border-radius:8px;background:#fff;color:#c0283c;font:700 12px/52px Inter,sans-serif;text-align:center;flex:none}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:rgba(255,255,255,.85);cursor:pointer}
+.check input{width:22px;height:22px;margin:1px 0 0;accent-color:#fff;flex:none}
+.err{color:var(--err);font-size:14px;min-height:1.2em;margin:0}
+.bar{height:6px;border-radius:6px;background:var(--glass2);overflow:hidden;display:none}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--n),var(--v),var(--s));transition:width .3s}
+.done{display:none;padding:clamp(24px,4vw,40px);text-align:center}
+.done .ok{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:rgba(61,220,132,.16);border:1px solid var(--ok);font-size:34px;color:var(--ok)}
+.done h2{font-size:30px}
+.banner{margin-top:16px;padding:12px 16px;border-radius:14px;background:rgba(255,122,138,.14);border:1px solid rgba(255,122,138,.5);font-size:14px;display:none}
+.foot{margin-top:48px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.left{position:static}}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><img class="a" src="https://aiesec.org.kz/brand/aiesec-white.svg" alt="AIESEC"><span class="x">×</span><img class="n" src="nvs.svg" alt="NVS"></header>
+
+  <main class="hero">
+    <section class="left">
+      <span class="pill"><span class="dot" id="stDot"></span><span id="stText">Приём открыт до 18:00</span></span>
+      <h1 style="margin-top:18px">Сдай решение<br>для <span class="g"><span class="N">N</span><span class="V">V</span><span class="S">S</span></span>.</h1>
+      <p class="lead">Один PDF — презентация на 5-минутный питч. Жюри начинает смотреть работы ровно в 18:00, ТОП-5 объявим в 19:00.</p>
+      <div class="pill">До дедлайна <span class="count" id="count">—</span></div>
+      <ul class="rules">
+        <li><b>Формат</b>один PDF до 20 МБ</li>
+        <li><b>Сдаёт</b>капитан, один раз за команду</li>
+        <li><b>Кейс</b>креатив, продукт и платежи в одном файле</li>
+        <li><b>Правки</b>до 18:00 можно отправить новую версию — считаем последнюю</li>
+      </ul>
+      <div class="banner" id="noEndpoint">Форма ещё не подключена к Google Диску: организатору нужно вставить адрес скрипта в CONFIG.</div>
+    </section>
+
+    <section>
+      <form class="panel" id="f" novalidate>
+        <div class="row2">
+          <div><label for="team">Номер команды</label><select id="team" required><option value="">Выбери</option></select></div>
+          <div><label for="teamName">Название команды</label><input id="teamName" type="text" required autocomplete="off"></div>
+        </div>
+        <div class="row2">
+          <div><label for="captain">Капитан</label><input id="captain" type="text" required placeholder="Имя и фамилия" autocomplete="name"></div>
+          <div><label for="tg">Telegram капитана</label><input id="tg" type="text" required placeholder="@username" autocomplete="off"></div>
+        </div>
+        <div><label for="members">Участники команды</label><textarea id="members" required placeholder="Имя Фамилия, Имя Фамилия, …"></textarea></div>
+        <div><label for="product">Название продукта</label><input id="product" type="text" required autocomplete="off"></div>
+        <div>
+          <label>Решение в PDF</label>
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Выбрать PDF">
+            <strong>Перетащи PDF сюда</strong><small>или нажми, чтобы выбрать файл · до 20 МБ</small>
+          </div>
+          <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+        </div>
+        <div><label for="link">Ссылка на прототип или Figma <i>— необязательно</i></label><input id="link" type="url" placeholder="https://"></div>
+        <label class="check"><input type="checkbox" id="final" required><span>Это финальная версия нашего решения</span></label>
+        <div class="bar" id="bar"><i></i></div>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" id="send" type="submit">Отправить решение →</button>
+      </form>
+
+      <div class="panel done" id="done" aria-live="polite">
+        <div class="ok">✓</div>
+        <h2>Решение принято</h2>
+        <p class="mute" id="doneText"></p>
+        <button class="btn ghost" id="again" type="button" style="margin-top:12px">Отправить новую версию</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><span>AIESEC in Astana × Nomad Venture Studio · 5 декабря</span><span>Проблемы с отправкой — пиши OC в чат хакатона</span></footer>
+</div>
+
+<script src="bg.js"></script>
+<script>
+{
+// ===== CONFIG: paste the Google Apps Script web-app URL here =====
+const CONFIG={endpoint:'', deadline:'2026-12-05T13:00:00Z', teams:18, maxMB:20};
+// ================================================================
+const $=id=>document.getElementById(id);
+const deadline=new Date(CONFIG.deadline).getTime();
+const late=new URLSearchParams(location.search).has('late');
+for(let i=1;i<=CONFIG.teams;i++)$('team').insertAdjacentHTML('beforeend',`<option value="${i}">Команда ${i}</option>`);
+if(!CONFIG.endpoint)$('noEndpoint').style.display='block';
+
+const KEEP=['team','teamName','captain','tg','members','product','link'];
+try{const s=JSON.parse(localStorage.getItem('nvs-submit')||'{}');KEEP.forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
+const remember=()=>{try{localStorage.setItem('nvs-submit',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,$(k).value]))))}catch(e){}};
+KEEP.forEach(k=>$(k).addEventListener('input',remember));
+
+function tick(){
+  const left=deadline-Date.now(),open=left>0||late;
+  if(left>0){const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
+    $('count').textContent=(h>23?Math.floor(h/24)+' д ':'')+String(h%24).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+  else $('count').textContent='00:00:00';
+  $('stText').textContent=open?'Приём открыт до 18:00':'Приём закрыт';
+  $('stDot').style.background=open?'var(--ok)':'var(--err)';
+  $('send').disabled=!open||busy;
+  if(!open)$('send').textContent='Приём решений закрыт';
+}
+let busy=false,file=null;const timer=setInterval(tick,1000);
+
+const drop=$('drop'),inp=$('file');
+function setFile(f){
+  $('err').textContent='';
+  if(!f)return;
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){$('err').textContent='Нужен файл в формате PDF.';return}
+  if(f.size>CONFIG.maxMB*1048576){$('err').textContent=`Файл больше ${CONFIG.maxMB} МБ — сожми PDF и попробуй снова.`;return}
+  file=f;drop.classList.add('has');
+  const t=document.createElement('div');t.className='file';
+  t.innerHTML='<div class="ic">PDF</div><div><strong></strong><small></small></div>';
+  t.querySelector('strong').textContent=f.name;t.querySelector('small').textContent=(f.size/1048576).toFixed(1)+' МБ · нажми, чтобы заменить';
+  drop.replaceChildren(t);
+}
+drop.addEventListener('click',()=>inp.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}});
+inp.addEventListener('change',()=>setFile(inp.files[0]));
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+
+const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+const bar=$('bar'),fill=bar.querySelector('i');
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';
+  if(Date.now()>deadline&&!late){$('err').textContent='Дедлайн прошёл, приём закрыт.';return}
+  for(const k of ['team','teamName','captain','tg','members','product']){if(!$(k).value.trim()){$(k).focus();$('err').textContent='Заполни все поля.';return}}
+  if(!file){$('err').textContent='Прикрепи PDF с решением.';drop.focus();return}
+  if(!$('final').checked){$('err').textContent='Подтверди, что это финальная версия.';return}
+  if(!CONFIG.endpoint){$('err').textContent='Форма пока не подключена. Отправь PDF организатору в Telegram.';return}
+  busy=true;tick();$('send').textContent='Отправляем…';bar.style.display='block';fill.style.width='15%';
+  try{
+    const b64=await toB64(file);fill.style.width='45%';
+    const payload={team:$('team').value,teamName:$('teamName').value.trim(),captain:$('captain').value.trim(),tg:$('tg').value.trim(),
+      members:$('members').value.trim(),product:$('product').value.trim(),link:$('link').value.trim(),fileName:file.name,file:b64};
+    const slow=setInterval(()=>{const w=parseFloat(fill.style.width);if(w<90)fill.style.width=(w+3)+'%'},600);
+    const r=await fetch(CONFIG.endpoint,{method:'POST',body:JSON.stringify(payload)});
+    clearInterval(slow);
+    const j=await r.json().catch(()=>({ok:r.ok}));
+    if(!j.ok)throw new Error(j.error||'Сервер не принял файл');
+    fill.style.width='100%';
+    const t=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    $('doneText').textContent=`Команда ${payload.team} «${payload.teamName}», файл ${j.name||file.name}, ${t}. Новую версию можно отправить до 18:00 — засчитаем последнюю.`;
+    $('f').style.display='none';$('done').style.display='block';
+  }catch(err){
+    $('err').textContent='Не получилось отправить: '+(err.message||err)+'. Попробуй ещё раз или отправь PDF организатору в Telegram.';
+  }finally{busy=false;$('send').textContent='Отправить решение →';bar.style.display='none';fill.style.width='0';tick()}
+});
+$('again').addEventListener('click',()=>{$('done').style.display='none';$('f').style.display='grid';$('final').checked=false});
+tick();
+}
+</script>
+</body>
+</html>
