@@ -67,10 +67,7 @@ option{background:#0b1033}
 
     <section>
       <form class="panel" id="f" novalidate>
-        <div class="row2">
-          <div><label for="team">Номер команды</label><select id="team" required><option value="">Выбери</option></select></div>
-          <div><label for="teamName">Название команды</label><input id="teamName" type="text" required autocomplete="off"></div>
-        </div>
+        <div><label for="teamName">Название команды</label><input id="teamName" type="text" required autocomplete="off" placeholder="Как вы назвались на регистрации"></div>
         <div class="row2">
           <div><label for="captain">Капитан</label><input id="captain" type="text" required placeholder="Имя и фамилия" autocomplete="name"></div>
           <div><label for="tg">Telegram капитана</label><input id="tg" type="text" required placeholder="@username" autocomplete="off"></div>
@@ -107,15 +104,14 @@ option{background:#0b1033}
 <script>
 {
 // ===== CONFIG: paste the Google Apps Script web-app URL here =====
-const CONFIG={endpoint:'', deadline:'2026-12-05T13:00:00Z', teams:18, maxMB:20};
+const CONFIG={endpoint:'', deadline:'2026-12-05T13:00:00Z', maxMB:20};
 // ================================================================
 const $=id=>document.getElementById(id);
 const deadline=new Date(CONFIG.deadline).getTime();
 const late=new URLSearchParams(location.search).has('late');
-for(let i=1;i<=CONFIG.teams;i++)$('team').insertAdjacentHTML('beforeend',`<option value="${i}">Команда ${i}</option>`);
 if(!CONFIG.endpoint)$('noEndpoint').style.display='block';
 
-const KEEP=['team','teamName','captain','tg','members','product','link'];
+const KEEP=['teamName','captain','tg','members','product','link'];
 try{const s=JSON.parse(localStorage.getItem('nvs-submit')||'{}');KEEP.forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
 const remember=()=>{try{localStorage.setItem('nvs-submit',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,$(k).value]))))}catch(e){}};
 KEEP.forEach(k=>$(k).addEventListener('input',remember));
@@ -157,14 +153,14 @@ const bar=$('bar'),fill=bar.querySelector('i');
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='';
   if(Date.now()>deadline&&!late){$('err').textContent='Дедлайн прошёл, приём закрыт.';return}
-  for(const k of ['team','teamName','captain','tg','members','product']){if(!$(k).value.trim()){$(k).focus();$('err').textContent='Заполни все поля.';return}}
+  for(const k of ['teamName','captain','tg','members','product']){if(!$(k).value.trim()){$(k).focus();$('err').textContent='Заполни все поля.';return}}
   if(!file){$('err').textContent='Прикрепи PDF с решением.';drop.focus();return}
   if(!$('final').checked){$('err').textContent='Подтверди, что это финальная версия.';return}
   if(!CONFIG.endpoint){$('err').textContent='Форма пока не подключена. Отправь PDF организатору в Telegram.';return}
   busy=true;tick();$('send').textContent='Отправляем…';bar.style.display='block';fill.style.width='15%';
   try{
     const b64=await toB64(file);fill.style.width='45%';
-    const payload={team:$('team').value,teamName:$('teamName').value.trim(),captain:$('captain').value.trim(),tg:$('tg').value.trim(),
+    const payload={teamName:$('teamName').value.trim(),captain:$('captain').value.trim(),tg:$('tg').value.trim(),
       members:$('members').value.trim(),product:$('product').value.trim(),link:$('link').value.trim(),fileName:file.name,file:b64};
     const slow=setInterval(()=>{const w=parseFloat(fill.style.width);if(w<90)fill.style.width=(w+3)+'%'},600);
     const r=await fetch(CONFIG.endpoint,{method:'POST',body:JSON.stringify(payload)});
@@ -173,7 +169,7 @@ $('f').addEventListener('submit',async e=>{
     if(!j.ok)throw new Error(j.error||'Сервер не принял файл');
     fill.style.width='100%';
     const t=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-    $('doneText').textContent=`Команда ${payload.team} «${payload.teamName}», файл ${j.name||file.name}, ${t}. Новую версию можно отправить до 18:00 — засчитаем последнюю.`;
+    $('doneText').textContent=`Команда «${payload.teamName}», файл ${j.name||file.name}, ${t}. Новую версию можно отправить до 18:00 — засчитаем последнюю.`;
     $('f').style.display='none';$('done').style.display='block';
   }catch(err){
     $('err').textContent='Не получилось отправить: '+(err.message||err)+'. Попробуй ещё раз или отправь PDF организатору в Telegram.';
